@@ -1,0 +1,4 @@
+kubectl -n cks05 patch deploy ledger --type=strategic -p '{"spec":{"template":{"spec":{"containers":[{"name":"busybox","securityContext":{"runAsUser":30000,"readOnlyRootFilesystem":true,"allowPrivilegeEscalation":false}}]}}}}'
+kubectl -n cks05 rollout status deploy/ledger --timeout=120s
+kubectl -n cks05 exec deploy/ledger -- id
+kubectl -n cks05 exec deploy/ledger -- touch /test # should fail

@@ -1,0 +1,18 @@
+Add these entries to the existing command:
+- --audit-policy-file=/etc/kubernetes/cks06-audit-policy.yaml
+- --audit-log-path=/var/log/cks06-audit/audit.log
+- --audit-log-maxbackup=2
+- --audit-log-maxage=7
+- --audit-log-maxsize=100
+Add under the apiserver container:
+volumeMounts:
+- {name: audit-policy, mountPath: /etc/kubernetes/cks06-audit-policy.yaml, readOnly: true}
+- {name: audit-logs, mountPath: /var/log/cks06-audit}
+Add under spec:
+volumes:
+- name: audit-policy
+  hostPath: {path: /etc/kubernetes/cks06-audit-policy.yaml, type: File}
+- name: audit-logs
+  hostPath: {path: /var/log/cks06-audit, type: DirectoryOrCreate}
+Edit the actual /etc/kubernetes/manifests/kube-apiserver.yaml, not a new manifest. The policy and log directory already exist. Wait for kubelet to recreate the API server. Run kubectl get --raw=/readyz, then kubectl -n default get configmaps. Inspect the real JSON audit log. Score before reset. The backup count excludes the active log.
+Reference: https://kubernetes.io/docs/tasks/debug/debug-cluster/audit/

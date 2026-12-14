@@ -1,0 +1,2 @@
+[LIVE control plane | 8 minutes]
+Configure /etc/kubernetes/manifests/kube-apiserver.yaml to use /etc/kubernetes/cks06-audit-policy.yaml (provided). Write audit events to /var/log/cks06-audit/audit.log. Retain 2 rotated backups, 7 days, maximum 100 MB per file. Mount the policy read-only and mount the log directory. Preserve unrelated flags and mounts. Wait for API readiness and generate a ConfigMap request to verify real events. Score locally.

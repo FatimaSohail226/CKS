@@ -1,0 +1,9 @@
+Edit /var/lib/kubelet/config.yaml (authentication.anonymous.enabled: false; authentication.webhook.enabled: true; authorization.mode: Webhook).
+Edit /etc/kubernetes/manifests/etcd.yaml: --client-cert-auth=true; keep the existing TLS flags.
+Keep copies outside /etc/kubernetes/manifests. The setup already backed up the original files in /var/lib/cks-live-labs/01.
+systemctl restart kubelet
+kubectl get --raw=/readyz
+kubectl get nodes
+kubectl -n kube-system get pods -l component=etcd
+Inspect systemctl cat kubelet if command-line flags override config. Wait for static pod recreation. Run score.sh, then reset.sh locally.
+Reference: https://kubernetes.io/docs/reference/access-authn-authz/kubelet-authn-authz/

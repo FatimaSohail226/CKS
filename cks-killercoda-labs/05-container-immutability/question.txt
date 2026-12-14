@@ -1,0 +1,2 @@
+[Live | 4 minutes]
+Deployment ledger in cks05 runs with excessive permissions. Configure its container to run as UID 30000, make its root filesystem read-only and prevent privilege escalation. Keep the workload running.

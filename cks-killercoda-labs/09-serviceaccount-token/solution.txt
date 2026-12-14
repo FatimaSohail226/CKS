@@ -1,0 +1,5 @@
+kubectl -n cks09 patch sa batch -p '{"automountServiceAccountToken":false}'
+kubectl -n cks09 patch deploy worker --type=strategic -p '{"spec":{"template":{"spec":{"automountServiceAccountToken":false,"volumes":[{"name":"explicit-token","projected":{"sources":[{"serviceAccountToken":{"path":"token","expirationSeconds":3600}}]}}],"containers":[{"name":"busybox","volumeMounts":[{"name":"explicit-token","mountPath":"/var/run/lab-token","readOnly":true}]}]}}}}'
+kubectl -n cks09 rollout status deploy/worker --timeout=120s
+kubectl -n cks09 exec deploy/worker -- sh -c 'test -f /var/run/lab-token/token && test ! -e /var/run/secrets/kubernetes.io/serviceaccount/token'
+Do not print the credential.

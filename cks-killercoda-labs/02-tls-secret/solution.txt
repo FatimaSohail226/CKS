@@ -1,0 +1,4 @@
+kubectl -n cks02 get deploy vault-reader -o yaml
+kubectl -n cks02 create secret tls vault-tls --cert=work/tls.crt --key=work/tls.key
+kubectl -n cks02 rollout status deploy/vault-reader --timeout=120s
+kubectl -n cks02 get secret vault-tls -o jsonpath='{.type}'

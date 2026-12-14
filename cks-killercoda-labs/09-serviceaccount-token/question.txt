@@ -1,0 +1,2 @@
+[Live | 6 minutes]
+Disable automatic mounting of Kubernetes API credentials for ServiceAccount batch in cks09. Update Deployment worker to explicitly mount a projected serviceAccountToken at /var/run/lab-token/token, with expirationSeconds 3600 and the default API audience. Set the mount read-only. Do not create a legacy token Secret. Verify the automatic path is absent and the requested file exists.

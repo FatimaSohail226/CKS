@@ -1,0 +1,12 @@
+Append to /etc/falco/falco_rules.local.yaml (preserve other YAML list entries):
+- rule: CKS04 Memory Access
+  desc: Container attempted to open memory device
+  condition: container.id != host and evt.type in (open, openat, openat2) and evt.dir=< and (fd.name=/dev/mem or evt.arg.name=/dev/mem)
+  output: "CKS04-CANDIDATE ns=%k8s.ns.name pod=%k8s.pod.name container=%container.id file=%fd.name"
+  priority: WARNING
+  source: syscall
+falco -c /etc/falco/falco.yaml --dry-run
+svc=$(cat /var/lib/cks-live-labs/04/service)
+systemctl restart "$svc"
+journalctl -u "$svc" --since "@$(cat /var/lib/cks-live-labs/04/since)" --no-pager | grep CKS04-CANDIDATE
+Wait for a live alert before scaling. Identify the Pod from the seed output or map the logged container ID to kubectl -n cks04 get pods -o json. Follow ownerReferences Pod -> ReplicaSet -> Deployment. Then kubectl -n cks04 scale deploy/diagnostic --replicas=0. Verify telemetry stays Ready. Score then reset.

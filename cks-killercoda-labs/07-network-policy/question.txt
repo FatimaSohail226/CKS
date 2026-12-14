@@ -1,0 +1,2 @@
+[Live | 7 minutes]
+Protect all Pods in cks07-app with an ingress default-deny NetworkPolicy. Add another policy permitting TCP/80 to the frontend only from Pods in namespace cks07-trusted. Do not allow cks07-untrusted or other Pods. Do not change egress. Test using the provided clients.

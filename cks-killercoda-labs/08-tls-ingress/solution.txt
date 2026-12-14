@@ -1,0 +1,23 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: portal
+  namespace: cks08
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+spec:
+  ingressClassName: nginx
+  tls:
+  - hosts: [portal.lab.test]
+    secretName: portal-tls
+  rules:
+  - host: portal.lab.test
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: portal
+            port: {number: 80}
+Save/apply the YAML. Check kubectl -n cks08 describe ingress portal. With controller reachable, use curl --resolve portal.lab.test:80:<IP> -I http://portal.lab.test/ and curl -k --resolve portal.lab.test:443:<IP> https://portal.lab.test/. -k is only for the self-signed lab certificate. For a different controller, its annotations may differ.

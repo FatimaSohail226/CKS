@@ -1,0 +1,3 @@
+[LIVE control plane | 7 minutes]
+On this kubeadm control-plane node, harden /var/lib/kubelet/config.yaml and /etc/kubernetes/manifests/etcd.yaml.
+Disable kubelet anonymous authentication, enable token webhook authentication, and use Webhook authorization. Require etcd client certificate authentication. Preserve existing TLS certificate paths. Restart kubelet and verify the node, etcd and API are healthy. Score locally before resetting.

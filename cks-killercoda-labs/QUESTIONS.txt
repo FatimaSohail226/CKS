@@ -1,0 +1,72 @@
+=== 01-kubelet-etcd-hardening ===
+[LIVE control plane | 7 minutes]
+On this kubeadm control-plane node, harden /var/lib/kubelet/config.yaml and /etc/kubernetes/manifests/etcd.yaml.
+Disable kubelet anonymous authentication, enable token webhook authentication, and use Webhook authorization. Require etcd client certificate authentication. Preserve existing TLS certificate paths. Restart kubelet and verify the node, etcd and API are healthy. Score locally before resetting.
+
+=== 02-tls-secret ===
+[Live | 4 minutes]
+Deployment vault-reader in namespace cks02 is unable to start because its TLS volume refers to a missing Secret. Use the certificate and key under work/ to create the required kubernetes.io/tls Secret. Do not change the Deployment. Ensure its Pod becomes Ready.
+
+=== 03-dockerfile-security ===
+[Live + files | 5 minutes]
+Harden work/Dockerfile so the default user is nobody. Modify Deployment report in cks03 to run the existing container as UID 65535, prevent writes to the root filesystem and explicitly disable privileged mode. Preserve the command and image; no rebuild is required. Verify rollout.
+
+=== 04-falco-runtime ===
+[LIVE Falco node | 7 minutes]
+A real Falco seed alert has been collected from the host journal in work/events.log. Find the offending Pod in namespace cks04 and its owning Deployment. Add a custom rule named CKS04 Memory Access to /etc/falco/falco_rules.local.yaml detecting container opens/attempted opens of /dev/mem. Include %k8s.ns.name, %k8s.pod.name, and literal CKS04-CANDIDATE in output; priority WARNING. Preserve existing rules. Reload Falco, verify a real CKS04-CANDIDATE alert in the service journal, then scale the offending Deployment to zero while leaving the other workload healthy. The workload attempts to open only an absent path inside its own container; do not access or mount the real device.
+
+=== 05-container-immutability ===
+[Live | 4 minutes]
+Deployment ledger in cks05 runs with excessive permissions. Configure its container to run as UID 30000, make its root filesystem read-only and prevent privilege escalation. Keep the workload running.
+
+=== 06-audit-logging ===
+[LIVE control plane | 8 minutes]
+Configure /etc/kubernetes/manifests/kube-apiserver.yaml to use /etc/kubernetes/cks06-audit-policy.yaml (provided). Write audit events to /var/log/cks06-audit/audit.log. Retain 2 rotated backups, 7 days, maximum 100 MB per file. Mount the policy read-only and mount the log directory. Preserve unrelated flags and mounts. Wait for API readiness and generate a ConfigMap request to verify real events. Score locally.
+
+=== 07-network-policy ===
+[Live | 7 minutes]
+Protect all Pods in cks07-app with an ingress default-deny NetworkPolicy. Add another policy permitting TCP/80 to the frontend only from Pods in namespace cks07-trusted. Do not allow cks07-untrusted or other Pods. Do not change egress. Test using the provided clients.
+
+=== 08-tls-ingress ===
+[Live | 6 minutes]
+Expose Service portal in cks08 through an Ingress named portal for host portal.lab.test. Terminate TLS with the precreated Secret portal-tls. Use the nginx IngressClass and force redirection from HTTP to HTTPS. Do not modify the Service. Requires an existing ingress-nginx controller; use a disposable legacy lab only.
+
+=== 09-serviceaccount-token ===
+[Live | 6 minutes]
+Disable automatic mounting of Kubernetes API credentials for ServiceAccount batch in cks09. Update Deployment worker to explicitly mount a projected serviceAccountToken at /var/run/lab-token/token, with expirationSeconds 3600 and the default API audience. Set the mount read-only. Do not create a legacy token Secret. Verify the automatic path is absent and the requested file exists.
+
+=== 10-worker-upgrade ===
+[LIVE worker upgrade | 10 minutes]
+Read work/target.json for the actual worker and target control-plane version. Upgrade that Debian/Ubuntu kubeadm worker one patch release using the configured apt repository. Drain it first, respect package holds, upgrade kubeadm, run kubeadm upgrade node, upgrade kubelet and kubectl, restart kubelet, then uncordon. Verify Ready and correct versions. SSH to the actual worker. Scoring checks node state from the API and installed packages/holds over SSH; configure CKS_WORKER_SSH if node name is not the SSH destination. Requires SSH key access for noninteractive package checks; no sudo is needed to read package versions and holds.
+
+=== 11-sbom-spdx ===
+[LIVE images and SBOM | 8 minutes]
+Deployment inventory in cks11 contains two containers. Use bom to generate tag/value SPDX documents for their actual image tags. Identify the single image containing the APK package libcrypto3, save its SPDX document as work/affected.spdx, and remove only that container from the Deployment. Keep the other container running. The grader compares actual package membership recorded at setup, the SPDX package and version, and the live deployment. Requires bom and registry access.
+
+=== 12-restricted-pss ===
+[Live | 6 minutes]
+Namespace cks12 enforces the restricted Pod Security Standard. Deployment processor exists, but its Pods are rejected. Fix the Pod template to satisfy restricted without relaxing namespace labels. Ensure one Ready replica.
+
+=== 13-docker-daemon ===
+[LIVE Docker host | 4 minutes]
+Remove the dedicated lab user cks13analyst from the docker group. Correct the actual /var/run/docker.sock ownership to root:docker and mode to 0660. Preserve other authorized group members and the daemon. Verify with id, getent and stat. Run locally on the disposable Docker host; do not change real user accounts.
+
+=== 14-cilium-mutual-auth ===
+[Live | 8 minutes]
+With a Cilium version supporting mutual authentication and SPIRE already installed, protect Deployment secure-api in namespace cks14-app. Allow TCP/80 ingress only from Pods in namespace cks14-client with mutual authentication required. Also allow the local host to access TCP/80 without mutual authentication. Deny other ingress. Use a CiliumNetworkPolicy. Full score requires actual client and host connectivity plus SPIRE.
+
+=== 15-image-policy-webhook ===
+[LIVE control plane | 8 minutes]
+Configure /etc/kubernetes/manifests/kube-apiserver.yaml to enable ImagePolicyWebhook with /etc/kubernetes/cks15-image-policy/admission.yaml. Preserve NodeRestriction and all unrelated flags. Ensure the webhook fails closed when its backend (intentionally offline, loopback only) is unavailable. Mount the configuration directory read-only. Verify the API is ready and an attempted Pod creation in cks15 is rejected due to the image webhook. Run score.sh then reset.sh immediately: the fail-closed test blocks new Pod admission cluster-wide.
+
+=== 16-apiserver-auth ===
+[LIVE control plane | 5 minutes]
+Harden /etc/kubernetes/manifests/kube-apiserver.yaml. Disable anonymous authentication, configure Node,RBAC authorization (in that order), enable NodeRestriction and remove it from disabled admission plugins. Preserve all other explicitly configured plugins and settings. Verify the API is healthy and score locally before resetting.
+
+=== 17-gateway-api-tls ===
+[Live variant | 8 minutes]
+Expose Service storefront in cks17 using Gateway API and the provided TLS Secret storefront-tls. Choose an existing accepted GatewayClass from your lab controller. Create a Gateway named storefront with HTTP (80) and HTTPS (443) listeners, terminate TLS for shop.lab.test, route HTTPS to the Service, and redirect HTTP to HTTPS. Use HTTPRoute resources. Requires Gateway API CRDs and a compatible controller.
+
+=== 18-istio-strict-mtls ===
+[Live variant | 6 minutes]
+Namespace cks18 contains Deployment accounts without sidecars. Enable Istio sidecar injection for new Pods in the namespace. Recreate the Deployment Pods and enforce STRICT mutual TLS for all workloads in this namespace. Do not change mesh-wide policy. Verify that the replacement Pods contain an istio-proxy container. Requires a functioning Istio sidecar-mode installation.

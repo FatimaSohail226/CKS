@@ -1,0 +1,2 @@
+[Live | 6 minutes]
+Expose Service portal in cks08 through an Ingress named portal for host portal.lab.test. Terminate TLS with the precreated Secret portal-tls. Use the nginx IngressClass and force redirection from HTTP to HTTPS. Do not modify the Service. Requires an existing ingress-nginx controller; use a disposable legacy lab only.

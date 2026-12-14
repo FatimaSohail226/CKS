@@ -1,0 +1,5 @@
+Set USER nobody as the final USER instruction in work/Dockerfile.
+kubectl -n cks03 patch deployment report --type=strategic -p '{"spec":{"template":{"spec":{"containers":[{"name":"busybox","securityContext":{"runAsUser":65535,"readOnlyRootFilesystem":true,"privileged":false}}]}}}}'
+kubectl -n cks03 rollout status deploy/report --timeout=120s
+kubectl -n cks03 exec deploy/report -- id
+Note: Dockerfile and live deployment are assessed separately.

@@ -1,0 +1,2 @@
+[Live | 4 minutes]
+Deployment vault-reader in namespace cks02 is unable to start because its TLS volume refers to a missing Secret. Use the certificate and key under work/ to create the required kubernetes.io/tls Secret. Do not change the Deployment. Ensure its Pod becomes Ready.

@@ -1,0 +1,2 @@
+[Live + files | 5 minutes]
+Harden work/Dockerfile so the default user is nobody. Modify Deployment report in cks03 to run the existing container as UID 65535, prevent writes to the root filesystem and explicitly disable privileged mode. Preserve the command and image; no rebuild is required. Verify rollout.
