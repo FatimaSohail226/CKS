@@ -1,0 +1,2 @@
+[LIVE Docker host | 4 minutes]
+Remove the dedicated lab user cks13analyst from the docker group. Correct the actual /var/run/docker.sock ownership to root:docker and mode to 0660. Preserve other authorized group members and the daemon. Verify with id, getent and stat. Run locally on the disposable Docker host; do not change real user accounts.

@@ -1,0 +1,7 @@
+gpasswd -d cks13analyst docker
+chown root:docker /var/run/docker.sock
+chmod 660 /var/run/docker.sock
+id cks13analyst
+getent group docker
+stat -c '%U:%G %a %n' /var/run/docker.sock
+Score, then reset to remove the dedicated lab account and restore original socket ownership/mode.

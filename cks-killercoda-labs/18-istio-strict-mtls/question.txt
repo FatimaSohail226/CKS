@@ -1,0 +1,2 @@
+[Live variant | 6 minutes]
+Namespace cks18 contains Deployment accounts without sidecars. Enable Istio sidecar injection for new Pods in the namespace. Recreate the Deployment Pods and enforce STRICT mutual TLS for all workloads in this namespace. Do not change mesh-wide policy. Verify that the replacement Pods contain an istio-proxy container. Requires a functioning Istio sidecar-mode installation.

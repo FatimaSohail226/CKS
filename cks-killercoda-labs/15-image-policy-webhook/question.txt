@@ -1,0 +1,2 @@
+[LIVE control plane | 8 minutes]
+Configure /etc/kubernetes/manifests/kube-apiserver.yaml to enable ImagePolicyWebhook with /etc/kubernetes/cks15-image-policy/admission.yaml. Preserve NodeRestriction and all unrelated flags. Ensure the webhook fails closed when its backend (intentionally offline, loopback only) is unavailable. Mount the configuration directory read-only. Verify the API is ready and an attempted Pod creation in cks15 is rejected due to the image webhook. Run score.sh then reset.sh immediately: the fail-closed test blocks new Pod admission cluster-wide.

@@ -1,0 +1,5 @@
+kubectl -n cks12 describe rs
+kubectl -n cks12 patch deploy processor --type=strategic -p '{"spec":{"template":{"spec":{"securityContext":{"runAsNonRoot":true,"runAsUser":10001,"seccompProfile":{"type":"RuntimeDefault"}},"containers":[{"name":"busybox","securityContext":{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]}}}]}}}}'
+kubectl -n cks12 rollout status deploy/processor --timeout=120s
+kubectl get ns cks12 --show-labels
+Do not weaken PSS enforcement.

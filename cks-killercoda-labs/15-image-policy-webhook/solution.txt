@@ -1,0 +1,6 @@
+Edit /etc/kubernetes/cks15-image-policy/admission.yaml: plugins[0].configuration.imagePolicy.defaultAllow: false.
+Edit /etc/kubernetes/manifests/kube-apiserver.yaml. Append ImagePolicyWebhook to the existing --enable-admission-plugins list (ensure NodeRestriction stays enabled); add --admission-control-config-file=/etc/kubernetes/cks15-image-policy/admission.yaml.
+Under the API server container volumeMounts add {name: cks15-image-policy, mountPath: /etc/kubernetes/cks15-image-policy, readOnly: true}.
+Under spec.volumes add {name: cks15-image-policy, hostPath: {path: /etc/kubernetes/cks15-image-policy, type: Directory}}.
+Wait for static Pod recreation and kubectl get --raw=/readyz. Try kubectl -n cks15 run policy-test --image=busybox:1.36 --restart=Never --dry-run=server -o yaml; it must fail because the image policy backend is down. Score immediately and reset locally to restore the original manifest. Do not leave this enabled.
+Reference: https://kubernetes.io/docs/reference/access-authn-authz/admission-controllers/#imagepolicywebhook

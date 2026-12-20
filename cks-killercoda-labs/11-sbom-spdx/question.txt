@@ -1,0 +1,2 @@
+[LIVE images and SBOM | 8 minutes]
+Deployment inventory in cks11 contains two containers. Use bom to generate tag/value SPDX documents for their actual image tags. Identify the single image containing the APK package libcrypto3, save its SPDX document as work/affected.spdx, and remove only that container from the Deployment. Keep the other container running. The grader compares actual package membership recorded at setup, the SPDX package and version, and the live deployment. Requires bom and registry access.

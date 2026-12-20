@@ -1,0 +1,14 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: inventory, namespace: cks11}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: inventory}
+  template:
+    metadata:
+      labels: {app: inventory}
+    spec:
+      containers:
+      - {name: older, image: 'alpine:3.16.9', command: [sleep, '86400']}
+      - {name: newer, image: 'alpine:3.19.1', command: [sleep, '86400']}

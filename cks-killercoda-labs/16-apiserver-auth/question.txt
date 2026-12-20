@@ -1,0 +1,2 @@
+[LIVE control plane | 5 minutes]
+Harden /etc/kubernetes/manifests/kube-apiserver.yaml. Disable anonymous authentication, configure Node,RBAC authorization (in that order), enable NodeRestriction and remove it from disabled admission plugins. Preserve all other explicitly configured plugins and settings. Verify the API is healthy and score locally before resetting.

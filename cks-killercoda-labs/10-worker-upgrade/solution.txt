@@ -1,0 +1,22 @@
+cat work/target.json
+NODE=<actual worker>; TARGET=<target without v>
+kubectl drain "$NODE" --ignore-daemonsets --delete-emptydir-data
+ssh "$NODE"; sudo -i
+apt-get update
+apt-cache madison kubeadm kubelet kubectl
+# Choose the exact package versions matching TARGET from madison (suffix varies).
+apt-mark unhold kubeadm
+apt-get install -y kubeadm=<exact-version>
+apt-mark hold kubeadm
+kubeadm upgrade node
+apt-mark unhold kubelet kubectl
+apt-get install -y kubelet=<exact-version> kubectl=<exact-version>
+apt-mark hold kubelet kubectl
+systemctl daemon-reload
+systemctl restart kubelet
+systemctl is-active kubelet
+exit; exit
+kubectl get node "$NODE"
+kubectl uncordon "$NODE"
+kubectl get nodes
+Score before reset. Reset only removes local attempt state and uncordons the lab worker if necessary. Restore a VM snapshot for a repeatable upgrade; no automatic downgrade.

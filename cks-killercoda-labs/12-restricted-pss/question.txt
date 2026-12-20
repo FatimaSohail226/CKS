@@ -1,0 +1,2 @@
+[Live | 6 minutes]
+Namespace cks12 enforces the restricted Pod Security Standard. Deployment processor exists, but its Pods are rejected. Fix the Pod template to satisfy restricted without relaxing namespace labels. Ensure one Ready replica.

@@ -1,0 +1,23 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata: {name: secure-api, namespace: cks14-app}
+spec:
+  endpointSelector:
+    matchLabels: {app: secure-api}
+  ingress:
+  - fromEndpoints:
+    - matchLabels:
+        k8s:io.kubernetes.pod.namespace: cks14-client
+    authentication:
+      mode: required
+    toPorts:
+    - ports:
+      - {port: "80", protocol: TCP}
+  - fromEntities: [host]
+    authentication:
+      mode: disabled
+    toPorts:
+    - ports:
+      - {port: "80", protocol: TCP}
+Save as policy.yaml; kubectl apply --dry-run=server -f policy.yaml then apply on a compatible Cilium cluster. Verify allowed client traffic, rejected other client traffic, and local-node access. Actual mutual auth requires compatible Cilium/SPIRE configuration; Cilium auth is not automatic and is not by itself encryption of all traffic.
+Reference: https://docs.cilium.io/en/stable/network/servicemesh/mutual-authentication/mutual-authentication-example/

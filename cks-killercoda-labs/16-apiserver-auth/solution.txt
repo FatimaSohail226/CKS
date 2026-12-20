@@ -1,0 +1,2 @@
+Edit /etc/kubernetes/manifests/kube-apiserver.yaml in place. Set --anonymous-auth=false and --authorization-mode=Node,RBAC. Append NodeRestriction to --enable-admission-plugins (or add the flag). Remove NodeRestriction from --disable-admission-plugins, deleting that flag if it becomes empty. Keep unrelated flags, plugins, volumes and mounts intact. Do not duplicate flags.
+Wait for static Pod recreation. kubectl get --raw=/readyz; kubectl get nodes. An unauthenticated protected endpoint should return 401. Run score.sh then reset.sh locally.

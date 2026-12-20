@@ -1,0 +1,9 @@
+kubectl -n cks11 get deploy inventory -o jsonpath='{range .spec.template.spec.containers[*]}{.name}{" "}{.image}{"\n"}{end}'
+bom generate --format tag-value --image alpine:3.16.9 --output work/old.spdx
+bom generate --format tag-value --image alpine:3.19.1 --output work/new.spdx
+grep -i libcrypto3 work/*.spdx
+Expected: the Alpine 3.19 image includes libcrypto3; the older Alpine release uses an older crypto library. Confirm the SBOM package entry before removal. If the package is absent or both images match, do not blindly patch; investigate registry resolution/tool support.
+cp work/new.spdx work/affected.spdx
+kubectl -n cks11 patch deploy inventory --type=strategic -p '{"spec":{"template":{"spec":{"containers":[{"name":"newer","$patch":"delete"}]}}}}'
+kubectl -n cks11 rollout status deploy/inventory --timeout=120s
+Reference: https://github.com/kubernetes-sigs/bom

@@ -1,0 +1,2 @@
+[Live | 8 minutes]
+With a Cilium version supporting mutual authentication and SPIRE already installed, protect Deployment secure-api in namespace cks14-app. Allow TCP/80 ingress only from Pods in namespace cks14-client with mutual authentication required. Also allow the local host to access TCP/80 without mutual authentication. Deny other ingress. Use a CiliumNetworkPolicy. Full score requires actual client and host connectivity plus SPIRE.

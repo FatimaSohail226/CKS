@@ -1,0 +1,2 @@
+[Live variant | 8 minutes]
+Expose Service storefront in cks17 using Gateway API and the provided TLS Secret storefront-tls. Choose an existing accepted GatewayClass from your lab controller. Create a Gateway named storefront with HTTP (80) and HTTPS (443) listeners, terminate TLS for shop.lab.test, route HTTPS to the Service, and redirect HTTP to HTTPS. Use HTTPRoute resources. Requires Gateway API CRDs and a compatible controller.

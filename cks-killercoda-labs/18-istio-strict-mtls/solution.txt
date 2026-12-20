@@ -1,0 +1,11 @@
+kubectl label ns cks18 istio-injection=enabled --overwrite
+kubectl -n cks18 rollout restart deploy/accounts
+kubectl -n cks18 rollout status deploy/accounts --timeout=120s
+Apply:
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata: {name: default, namespace: cks18}
+spec:
+  mtls:
+    mode: STRICT
+Verify kubectl -n cks18 get pods and kubectl -n cks18 get peerauthentication default -o yaml. Test with a mesh-injected client versus a plaintext non-mesh client if available. For revision-based Istio installations use the installation's revision label instead of the legacy injection label; this scenario assumes default sidecar injection.
